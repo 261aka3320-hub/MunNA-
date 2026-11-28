@@ -20,3 +20,7 @@ li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li button{padding:4px 9px;background:#3a3a48}
 #status,small,#songname{color:#9a9ab0;font-size:13px}
 iframe{width:100%;border:0;border-radius:12px;margin-top:8px}
+
+li input{width:62px;padding:6px;margin:0;border-radius:6px;border:1px solid #333;background:#101016;color:#fff;font-size:12px}
+#install{margin-top:8px;background:#e84393}
+#ioshint{font-size:13px;color:#9a9ab0}

@@ -36,8 +36,15 @@ $('files').onchange = e => {
     const url = URL.createObjectURL(f);
     if (f.type.startsWith('video')) {
       const v = document.createElement('video');
-      v.src = url; v.playsInline = true; v.preload = 'auto';
-      v.onloadedmetadata = () => { items.push({ type: 'video', el: v, name: f.name, w: v.videoWidth, h: v.videoHeight }); renderList(); showFrame(); };
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+      document.body.appendChild(v);
+      const it = { type: 'video', el: v, name: f.name };
+      v.onerror = () => alert('Your browser cannot play "' + f.name + '". Please use an MP4 (H.264) video.');
+      v.onloadedmetadata = () => { it.w = v.videoWidth; it.h = v.videoHeight; items.push(it); renderList(); };
+      v.onloadeddata = () => { try { v.currentTime = 0.1; } catch (e) {} showFrame(); };
+      v.onseeked = () => showFrame();
+      v.src = url; v.load();
     } else if (f.type.startsWith('image')) {
       const im = new Image();
       im.onload = () => { items.push({ type: 'image', el: im, name: f.name }); renderList(); showFrame(); };
@@ -51,6 +58,9 @@ function renderList() {
   items.forEach((it, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<span>${it.type === 'video' ? '🎞' : '🖼'} ${it.name}</span>`;
+    const num = (ph, val, fn) => { const n = document.createElement('input'); n.type = 'number'; n.min = 0; n.step = .1; n.placeholder = ph; n.title = ph; if (val) n.value = val; n.onchange = () => fn(parseFloat(n.value) || null); li.appendChild(n); };
+    if (it.type === 'video') num('start s', it.start, v => it.start = v);
+    num('length s', it.len, v => it.len = v);
     [['↑', () => move(i, -1)], ['↓', () => move(i, 1)], ['✕', () => { items.splice(i, 1); renderList(); showFrame(); }]].forEach(([t, fn]) => {
       const b = document.createElement('button'); b.textContent = t; b.onclick = fn; li.appendChild(b);
     });
@@ -186,9 +196,10 @@ $('spbtn').onclick = () => {
 };
 
 /* ---------- play / export ---------- */
-const dur = it => it.type === 'image' ? +$('psec').value : it.el.duration;
-async function run(rec) {
-  if (running) return;
+const speed = () => +$('speed').value;
+const dur = it => it.type === 'image' ? (it.len || +$('psec').value)
+  : Math.max(.2, (it.len || (it.el.duration - (it.start || 0))) / speed());
+async function runInner(rec) {
   if (!items.length) return alert('Add photos or videos first.');
   running = true; stopFlag = false;
   ensureAudio(); items.forEach(prepVideoAudio); musicGain.gain.value = $('vol').value / 100;
@@ -208,7 +219,12 @@ async function run(rec) {
   for (const it of items) {
     if (stopFlag) break;
     const d = dur(it), t0 = performance.now();
-    if (it.type === 'video') { it.el.currentTime = 0; await it.el.play(); }
+    if (it.type === 'video') {
+      if (it.el.readyState < 2) await new Promise(r => it.el.addEventListener('loadeddata', r, { once: true }));
+      it.el.currentTime = it.start || 0;
+      it.el.playbackRate = speed();
+      await it.el.play();
+    }
     await new Promise(res => {
       (function f() {
         const t = (performance.now() - t0) / 1000;
@@ -231,8 +247,26 @@ async function run(rec) {
     a.click();
     $('status').textContent = 'Done! Your video was downloaded.';
   } else $('status').textContent = 'Preview finished.';
-  running = false; showFrame();
+}
+async function run(rec) {
+  if (running) return;
+  try { await runInner(rec); }
+  catch (err) { alert('Problem: ' + (err && err.message || err)); $('status').textContent = 'Stopped because of an error.'; }
+  finally {
+    running = false; stopFlag = false;
+    if (hasSong && musicEl) musicEl.pause();
+    items.forEach(i => i.type === 'video' && i.el.pause());
+    showFrame();
+  }
 }
 $('play').onclick = () => run(false);
 $('export').onclick = () => run(true);
 $('stop').onclick = () => { stopFlag = true; };
+
+/* ---------- install as app (PWA) ---------- */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('install').hidden = false; });
+$('install').onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('install').hidden = true; };
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) $('ioshint').hidden = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

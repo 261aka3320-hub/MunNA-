@@ -4,10 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M-edits - Video Editor</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6c5ce7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="M-edits">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>🎬 M-edits</h1><p>Photos + videos + songs + lyrics. Runs fully in your browser.</p></header>
+<header><h1>🎬 M-edits</h1><p>Photos + videos + songs + lyrics. Runs fully in your browser.</p>
+<button id="install" hidden>⬇ Install M-edits app</button>
+<p id="ioshint" hidden>iPhone: tap Share, then "Add to Home Screen".</p></header>
 <main>
   <div class="stage"><canvas id="cv" width="720" height="1280"></canvas></div>
   <div class="row">
@@ -21,6 +30,7 @@
     <h2>1. Photos &amp; Videos (from gallery)</h2>
     <label class="btn">+ Add from gallery<input id="files" type="file" accept="image/*,video/*" multiple hidden></label>
     <ul id="list"></ul>
+    <small>Tip: for each clip you can set start (videos) and length in seconds to trim it. Leave empty for full clip.</small>
   </section>
 
   <section>
@@ -28,6 +38,7 @@
     <label>Filter <select id="filter"></select></label>
     <label>Canvas <select id="canvas"></select></label>
     <label>Seconds per photo <input id="psec" type="range" min="1" max="10" step="0.5" value="3"></label>
+    <label>Video speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
     <label class="chk"><input id="fade" type="checkbox" checked> Fade between clips</label>
   </section>
 
