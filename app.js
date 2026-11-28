@@ -28,29 +28,44 @@ let actx, dest, musicEl, musicGain;
 function setCanvas() { const [w, h] = CANVASES[$('canvas').value]; cv.width = w; cv.height = h; showFrame(); }
 $('canvas').onchange = setCanvas;
 ['filter', 'style', 'pos', 'tsize', 'lyrics'].forEach(id => $(id).oninput = () => showFrame());
-setCanvas();
 
 /* ---------- media list ---------- */
-$('files').onchange = e => {
-  for (const f of e.target.files) {
-    const url = URL.createObjectURL(f);
-    if (f.type.startsWith('video')) {
-      const v = document.createElement('video');
-      v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-      v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
-      document.body.appendChild(v);
-      const it = { type: 'video', el: v, name: f.name };
-      v.onerror = () => alert('Your browser cannot play "' + f.name + '". Please use an MP4 (H.264) video.');
-      v.onloadedmetadata = () => { it.w = v.videoWidth; it.h = v.videoHeight; items.push(it); renderList(); };
-      v.onloadeddata = () => { try { v.currentTime = 0.1; } catch (e) {} showFrame(); };
-      v.onseeked = () => showFrame();
-      v.src = url; v.load();
-    } else if (f.type.startsWith('image')) {
-      const im = new Image();
-      im.onload = () => { items.push({ type: 'image', el: im, name: f.name }); renderList(); showFrame(); };
-      im.src = url;
-    }
+const VID_EXT = /\.(mp4|mov|m4v|webm|mkv|avi|3gp|mpg|mpeg|wmv|flv|ogv)$/i;
+const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i;
+function addFile(f) {
+  const url = URL.createObjectURL(f);
+  const isVid = f.type.startsWith('video') || (!f.type.startsWith('image') && VID_EXT.test(f.name));
+  const isImg = f.type.startsWith('image') || (!f.type && IMG_EXT.test(f.name));
+  if (isVid) {
+    const v = document.createElement('video');
+    v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+    document.body.appendChild(v);
+    const it = { type: 'video', el: v, name: f.name };
+    let added = false;
+    const done = () => {
+      if (added || !v.videoWidth) return; added = true;
+      it.w = v.videoWidth; it.h = v.videoHeight; items.push(it); renderList();
+      $('status').textContent = 'Added: ' + f.name; showFrame();
+    };
+    v.onerror = () => alert('Your browser cannot play "' + f.name + '". Please use an MP4 (H.264) video.');
+    v.onloadedmetadata = done; v.oncanplay = done;
+    v.onloadeddata = () => { done(); try { v.currentTime = 0.1; } catch (e) {} showFrame(); };
+    v.onseeked = () => showFrame();
+    v.src = url; v.load();
+  } else if (isImg) {
+    const im = new Image();
+    im.onload = () => { items.push({ type: 'image', el: im, name: f.name }); renderList(); $('status').textContent = 'Added: ' + f.name; showFrame(); };
+    im.onerror = () => alert('Cannot open photo "' + f.name + '". HEIC photos may not work here - please use JPG or PNG.');
+    im.src = url;
+  } else {
+    alert('Unsupported file: ' + f.name);
   }
+}
+$('files').onchange = e => {
+  const fs = Array.from(e.target.files);
+  if (fs.length) $('status').textContent = 'Loading ' + fs.length + ' file(s)...';
+  fs.forEach(addFile);
   e.target.value = '';
 };
 function renderList() {
@@ -270,3 +285,5 @@ $('install').onclick = async () => { if (!deferredPrompt) return; deferredPrompt
 window.addEventListener('appinstalled', () => { $('install').hidden = true; });
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) $('ioshint').hidden = false;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+setCanvas(); // first draw: must stay last, after everything above is defined
