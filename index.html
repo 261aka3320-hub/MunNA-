@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-edits - Video Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>🎬 M-edits</h1><p>Photos + videos + songs + lyrics. Runs fully in your browser.</p></header>
+<main>
+  <div class="stage"><canvas id="cv" width="720" height="1280"></canvas></div>
+  <div class="row">
+    <button id="play">▶ Preview</button>
+    <button id="stop" class="gray">■ Stop</button>
+    <button id="export" class="pink">⬇ Export video</button>
+  </div>
+  <p id="status">Add photos or videos to start.</p>
+
+  <section>
+    <h2>1. Photos &amp; Videos (from gallery)</h2>
+    <label class="btn">+ Add from gallery<input id="files" type="file" accept="image/*,video/*" multiple hidden></label>
+    <ul id="list"></ul>
+  </section>
+
+  <section>
+    <h2>2. Look</h2>
+    <label>Filter <select id="filter"></select></label>
+    <label>Canvas <select id="canvas"></select></label>
+    <label>Seconds per photo <input id="psec" type="range" min="1" max="10" step="0.5" value="3"></label>
+    <label class="chk"><input id="fade" type="checkbox" checked> Fade between clips</label>
+  </section>
+
+  <section>
+    <h2>3. Text &amp; Lyrics</h2>
+    <label>Lyric style <select id="style"></select></label>
+    <label>Position <select id="pos"><option>bottom</option><option>center</option><option>top</option></select></label>
+    <label>Text size <input id="tsize" type="range" min="60" max="160" value="100"></label>
+    <textarea id="lyrics" rows="7">[00:01.0] First line of the song
+[00:05.0] Second line here
+00:09-00:13 Or use start-end times</textarea>
+    <small>Formats: <b>[mm:ss.s] text</b> or <b>mm:ss-mm:ss text</b>. Telugu text works too.</small>
+  </section>
+
+  <section>
+    <h2>4. Song</h2>
+    <label class="btn">+ Pick song file<input id="song" type="file" accept="audio/*" hidden></label>
+    <div class="row"><input id="q" placeholder="Search a song (30s preview)"><button id="search">Search</button></div>
+    <ul id="results"></ul>
+    <div class="row"><input id="sp" placeholder="Paste Spotify song link"><button id="spbtn">Open</button></div>
+    <div id="spembed"></div>
+    <small>Spotify links play inside the page only. Spotify does not allow its songs to be mixed into a video, so use a song file or search for the export.</small>
+    <p id="songname">No song selected</p>
+    <label>Music volume <input id="vol" type="range" min="0" max="200" value="100"></label>
+    <label class="chk"><input id="keep" type="checkbox" checked> Keep original video sound</label>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
