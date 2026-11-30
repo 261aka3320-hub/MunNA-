@@ -1,71 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M-edits - Video Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M-edits</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#6c5ce7">
+<meta name="theme-color" content="#0f0f14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M-edits">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><h1>🎬 M-edits</h1><p>Photos + videos + songs + lyrics. Runs fully in your browser.</p>
-<button id="install" hidden>⬇ Install M-edits app</button>
-<p id="ioshint" hidden>iPhone: tap Share, then "Add to Home Screen".</p></header>
-<main>
+</head><body>
+<div id="app">
+  <header><b>🎬 M-edits</b><span id="time">0:00 / 0:00</span><button id="install" hidden>⬇ Install</button><button id="export" class="pink">Export ⬇</button></header>
   <div class="stage"><canvas id="cv" width="720" height="1280"></canvas></div>
-  <div class="row">
-    <button id="play">▶ Preview</button>
-    <button id="stop" class="gray">■ Stop</button>
-    <button id="export" class="pink">⬇ Export video</button>
+  <div class="ctl"><button id="play">▶</button><button id="stop" class="gray">■</button><input id="scrub" type="range" min="0" max="10" step="0.1" value="0.5"></div>
+  <div id="status">Add photos or videos to start.</div>
+  <nav id="tabs">
+    <button data-t="clips" class="on">🎞<i>Clips</i></button><button data-t="lyrics">🎤<i>Lyrics</i></button>
+    <button data-t="stickers">😀<i>Stickers</i></button><button data-t="look">🎨<i>Look</i></button><button data-t="song">🎵<i>Song</i></button>
+  </nav>
+  <div id="panels">
+    <div class="panel" id="p-clips">
+      <label class="btn">+ Add photos / videos<input id="files" type="file" accept="image/*,video/*" multiple hidden></label>
+      <ul id="clips"></ul><small>Set your own seconds for every clip. Pick a twist effect for each one.</small>
+    </div>
+    <div class="panel" id="p-lyrics" hidden>
+      <button id="addline">+ Add lyric line</button>
+      <ul id="lines"></ul><small>Each line has its own start/end seconds, effect and style.</small>
+    </div>
+    <div class="panel" id="p-stickers" hidden>
+      <div id="emojis"></div><ul id="stk"></ul><small>Tap a sticker to add. Drag it on the video to move it.</small>
+    </div>
+    <div class="panel" id="p-look" hidden>
+      <label>Filter <select id="filter"></select></label>
+      <label>Canvas <select id="canvas"></select></label>
+      <label>Lyric position <select id="pos"><option>bottom</option><option>center</option><option>top</option></select></label>
+      <label>Seconds per photo (default) <input id="psec" type="range" min="1" max="10" step="0.5" value="3"></label>
+      <label>Video speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+      <label>Text size <input id="tsize" type="range" min="60" max="160" value="100"></label>
+      <label class="chk"><input id="fade" type="checkbox" checked> Fade between clips</label>
+    </div>
+    <div class="panel" id="p-song" hidden>
+      <label class="btn">+ Pick song file<input id="song" type="file" accept="audio/*" hidden></label>
+      <div class="row"><input id="q" placeholder="Search a song (30s preview)"><button id="search">Search</button></div>
+      <ul id="results"></ul>
+      <div class="row"><input id="sp" placeholder="Paste Spotify song link"><button id="spbtn">Open</button></div>
+      <div id="spembed"></div>
+      <small>Spotify plays inside the page only. It cannot be mixed into the video.</small>
+      <p id="songname">No song selected</p>
+      <label>Music volume <input id="vol" type="range" min="0" max="200" value="100"></label>
+      <label class="chk"><input id="keep" type="checkbox" checked> Keep original video sound</label>
+    </div>
   </div>
-  <p id="status">Add photos or videos to start.</p>
-
-  <section>
-    <h2>1. Photos &amp; Videos (from gallery)</h2>
-    <label class="btn">+ Add from gallery<input id="files" type="file" accept="image/*,video/*" multiple hidden></label>
-    <ul id="list"></ul>
-    <small>Tip: for each clip you can set start (videos) and length in seconds to trim it. Leave empty for full clip.</small>
-  </section>
-
-  <section>
-    <h2>2. Look</h2>
-    <label>Filter <select id="filter"></select></label>
-    <label>Canvas <select id="canvas"></select></label>
-    <label>Seconds per photo <input id="psec" type="range" min="1" max="10" step="0.5" value="3"></label>
-    <label>Video speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
-    <label class="chk"><input id="fade" type="checkbox" checked> Fade between clips</label>
-  </section>
-
-  <section>
-    <h2>3. Text &amp; Lyrics</h2>
-    <label>Lyric style <select id="style"></select></label>
-    <label>Position <select id="pos"><option>bottom</option><option>center</option><option>top</option></select></label>
-    <label>Text size <input id="tsize" type="range" min="60" max="160" value="100"></label>
-    <textarea id="lyrics" rows="7">[00:01.0] First line of the song
-[00:05.0] Second line here
-00:09-00:13 Or use start-end times</textarea>
-    <small>Formats: <b>[mm:ss.s] text</b> or <b>mm:ss-mm:ss text</b>. Telugu text works too.</small>
-  </section>
-
-  <section>
-    <h2>4. Song</h2>
-    <label class="btn">+ Pick song file<input id="song" type="file" accept="audio/*" hidden></label>
-    <div class="row"><input id="q" placeholder="Search a song (30s preview)"><button id="search">Search</button></div>
-    <ul id="results"></ul>
-    <div class="row"><input id="sp" placeholder="Paste Spotify song link"><button id="spbtn">Open</button></div>
-    <div id="spembed"></div>
-    <small>Spotify links play inside the page only. Spotify does not allow its songs to be mixed into a video, so use a song file or search for the export.</small>
-    <p id="songname">No song selected</p>
-    <label>Music volume <input id="vol" type="range" min="0" max="200" value="100"></label>
-    <label class="chk"><input id="keep" type="checkbox" checked> Keep original video sound</label>
-  </section>
-</main>
+</div>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
