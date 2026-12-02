@@ -1,5 +1,5 @@
 // M-edits service worker: works offline after first visit.
-const CACHE = 'm-edits-v4';
+const CACHE = 'm-edits-v3';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.json',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
